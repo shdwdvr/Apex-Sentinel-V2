@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX SENTINEL - Security Overwatch</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        .icon-lg {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .shield-icon {
+            width: 40px;
+            height: 40px;
+            background: #22d3ee;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .title-section h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .title-section p {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        
+        .monitor-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .monitor-btn.active {
+            background: #dc2626;
+        }
+        
+        .monitor-btn.active:hover {
+            background: #b91c1c;
+        }
+        
+        .monitor-btn.inactive {
+            background: #0891b2;
+        }
+        
+        .monitor-btn.inactive:hover {
+            background: #0e7490;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .stat-icon {
+            font-size: 20px;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        
+        .session-alert {
+            background: #581c87;
+            border: 1px solid #7e22ce;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .session-alert-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .threats-section {
+            background: #1e293b;
+            border: 1px solid #7f1d1d;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .threats-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .threat-item {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .threat-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .threat-type {
+            font-weight: 600;
+        }
+        
+        .threat-high { color: #ef4444; }
+        .threat-medium { color: #eab308; }
+        .threat-low { color: #22c55e; }
+        
+        .threat-time {
+            font-size: 12px;
+            color: #64748b;
+        }
+        
+        .threat-details {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+        
+        .threat-tx {
+            font-size: 12px;
+            color: #64748b;
+        }
+        
+        .ledger-section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .ledger-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 48px 16px;
+            color: #64748b;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .tx-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .tx-main {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            gap: 12px;
+        }
+        
+        .tx-left {
+            flex: 1;
+        }
+        
+        .tx-id-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        
+        .tx-id {
+            font-family: monospace;
+            font-size: 11px;
+            color: #64748b;
+        }
+        
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            border: 1px solid;
+        }
+        
+        .status-secure {
+            background: #14532d;
+            color: #86efac;
+            border-color: #15803d;
+        }
+        
+        .status-flagged {
+            background: #713f12;
+            color: #fde047;
+            border-color: #a16207;
+        }
+        
+        .status-blocked {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-color: #991b1b;
+        }
+        
+        .tx-name {
+            font-weight: 600;
+            margin: 4px 0;
+        }
+        
+        .tx-vendor {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        
+        .tx-right {
+            text-align: right;
+        }
+        
+        .tx-amount {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .tx-risk {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .tx-footer {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid #1e293b;
+            font-size: 11px;
+            color: #64748b;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Network Health Status Bar */
+        .network-health {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .health-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .health-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse-status 2s infinite;
+        }
+        
+        @keyframes pulse-status {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+        
+        .status-optimal { background: #22c55e; }
+        .status-warning { background: #eab308; }
+        .status-critical { background: #ef4444; }
+        
+        .health-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .metric-item {
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 20px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .metric-label {
+            font-size: 11px;
+            color: #94a3b8;
+            display: block;
+            margin-top: 4px;
+        }
+        
+        .health-bar {
+            background: #0f172a;
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .health-bar-fill {
+            height: 100%;
+            transition: width 0.5s ease, background-color 0.5s ease;
+        }
+        
+        /* IP Monitor Section */
+        .ip-monitor {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .ip-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+        
+        .ip-item {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .ip-info {
+            flex: 1;
+        }
+        
+        .ip-address {
+            font-family: monospace;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .ip-location {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        
+        .ip-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .ip-domestic { 
+            background: #14532d;
+            color: #86efac;
+        }
+        
+        .ip-foreign { 
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+        
+        .ip-suspicious {
+            background: #713f12;
+            color: #fde047;
+        }
+        
+        /* Malware Scanner Section */
+        .malware-scanner {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .scan-progress {
+            margin: 16px 0;
+        }
+        
+        .progress-bar {
+            background: #0f172a;
+            border-radius: 4px;
+            height: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0891b2, #22d3ee);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .scan-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .scan-stat {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .scan-stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .scan-stat-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        
+        .malware-alerts {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+        
+        .malware-alert {
+            background: #7f1d1d;
+            border: 1px solid #991b1b;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .malware-alert-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        
+        .malware-name {
+            font-weight: 600;
+            color: #fca5a5;
+        }
+        
+        .malware-severity {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: #450a0a;
+            color: #fef2f2;
+            margin-left: 8px;
+        }
+        
+        .malware-details {
+            font-size: 12px;
+            color: #fecaca;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-section">
+                <div class="shield-icon">
+                    <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <div class="title-section">
+                    <h1>APEX SENTINEL</h1>
+                    <p>AI Security Overwatch System</p>
+                </div>
+            </div>
+            <button id="monitorBtn" class="monitor-btn inactive" onclick="toggleMonitoring()">
+                Start Monitoring
+            </button>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <svg class="icon" style="color: #60a5fa;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    <span class="stat-number" id="statTotal">0</span>
+                </div>
+                <div class="stat-label">Total Transactions</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <svg class="icon" style="color: #4ade80;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    <span class="stat-number" id="statSecure">0</span>
+                </div>
+                <div class="stat-label">Secure</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <svg class="icon" style="color: #facc15;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span class="stat-number" id="statFlagged">0</span>
+                </div>
+                <div class="stat-label">Flagged</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <svg class="icon" style="color: #f87171;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <line x1="9" y1="9" x2="15" y2="15"/>
+                        <line x1="15" y1="9" x2="9" y2="15"/>
+                    </svg>
+                    <span class="stat-number" id="statBlocked">0</span>
+                </div>
+                <div class="stat-label">Blocked</div>
+            </div>
+        </div>
+
+        <!-- Network Health Status Bar -->
+        <div class="network-health">
+            <div class="health-header">
+                <div class="section-header" style="margin: 0;">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="2" y1="12" x2="22" y2="12"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    <span>Network Health</span>
+                </div>
+                <div class="health-status">
+                    <div class="status-indicator status-optimal" id="healthIndicator"></div>
+                    <span id="healthStatus">OPTIMAL</span>
+                </div>
+            </div>
+            <div class="health-metrics">
+                <div class="metric-item">
+                    <span class="metric-value" id="latency" style="color: #22d3ee;">--</span>
+                    <span class="metric-label">Latency (ms)</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value" id="bandwidth" style="color: #a78bfa;">--</span>
+                    <span class="metric-label">Bandwidth</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value" id="packetLoss" style="color: #fbbf24;">--</span>
+                    <span class="metric-label">Packet Loss</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value" id="uptime" style="color: #4ade80;">--</span>
+                    <span class="metric-label">Uptime</span>
+                </div>
+            </div>
+            <div class="health-bar">
+                <div class="health-bar-fill" id="healthBarFill" style="width: 100%; background: linear-gradient(90deg, #22c55e, #86efac);"></div>
+            </div>
+        </div>
+
+        <!-- IP Address Monitor -->
+        <div class="ip-monitor">
+            <div class="section-header">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                <span>IP Address Monitor</span>
+                <span style="margin-left: auto; font-size: 14px; color: #94a3b8;" id="ipCount">0 Active</span>
+            </div>
+            <div id="ipList" class="ip-list"></div>
+        </div>
+
+        <!-- Malware Scanner -->
+        <div class="malware-scanner">
+            <div class="section-header">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                    <line x1="12" y1="2" x2="12" y2="5"/>
+                    <line x1="12" y1="19" x2="12" y2="22"/>
+                    <line x1="22" y1="12" x2="19" y2="12"/>
+                    <line x1="5" y1="12" x2="2" y2="12"/>
+                </svg>
+                <span>Real-Time Malware Scanner</span>
+            </div>
+            <div class="scan-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="scanProgress" style="width: 0%;">
+                        <span id="scanPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="scan-results">
+                <div class="scan-stat">
+                    <span class="scan-stat-value" id="filesScanned" style="color: #22d3ee;">0</span>
+                    <span class="scan-stat-label">Files Scanned</span>
+                </div>
+                <div class="scan-stat">
+                    <span class="scan-stat-value" id="threatsFound" style="color: #ef4444;">0</span>
+                    <span class="scan-stat-label">Threats Found</span>
+                </div>
+                <div class="scan-stat">
+                    <span class="scan-stat-value" id="quarantined" style="color: #f59e0b;">0</span>
+                    <span class="scan-stat-label">Quarantined</span>
+                </div>
+            </div>
+            <div id="malwareAlerts" class="malware-alerts"></div>
+        </div>
+
+        <!-- Active Session Alert -->
+        <div id="sessionAlert" class="session-alert hidden">
+            <div class="session-alert-content">
+                <svg class="icon" style="width: 24px; height: 24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <div>
+                    <p style="font-weight: 600;">Isolated Session Active</p>
+                    <p id="sessionDetails" style="font-size: 14px; color: #e9d5ff;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threats Section -->
+        <div id="threatsSection" class="threats-section hidden">
+            <div class="section-header">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                <span>Active Threats</span>
+            </div>
+            <div id="threatsList" class="threats-list"></div>
+        </div>
+
+        <!-- Transaction Ledger -->
+        <div class="ledger-section">
+            <div class="section-header">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>Immutable Transaction Ledger</span>
+            </div>
+            
+            <div id="emptyState" class="empty-state">
+                <svg class="icon" style="width: 48px; height: 48px; opacity: 0.5; margin: 0 auto 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <p>No transactions yet. Start monitoring to see live data.</p>
+            </div>
+            
+            <div id="ledgerList" class="ledger-list hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        let isMonitoring = false;
+        let monitorInterval = null;
+        let transactions = [];
+        let threats = [];
+        let stats = { total: 0, secure: 0, flagged: 0, blocked: 0 };
+        
+        // New monitoring features
+        let networkHealth = { latency: 0, bandwidth: 0, packetLoss: 0, uptime: 0, score: 100 };
+        let ipAddresses = [];
+        let malwareScan = { filesScanned: 0, threatsFound: 0, quarantined: 0, progress: 0, scanning: false };
+        let malwareAlerts = [];
+        
+        // Network monitoring interval
+        let networkInterval = null;
+        let ipMonitorInterval = null;
+        let malwareScanInterval = null;
+
+        const agencies = ['USAF', 'USN', 'USA', 'USMC', 'SOCOM', 'DLA', 'DISA'];
+        const items = ['Tactical Radios', 'Body Armor', 'Night Vision', 'Medical Supplies', 'Ammunition', 'Batteries', 'Vehicles'];
+        const vendors = ['Alpha Defense', 'Bravo Systems', 'Charlie Supply', 'Delta Tech', 'Echo Industries'];
+        
+        // Foreign countries for IP simulation
+        const foreignCountries = ['Russia', 'China', 'North Korea', 'Iran', 'Syria'];
+        const domesticCities = ['Washington DC', 'Fort Bragg', 'Norfolk', 'San Diego', 'Colorado Springs', 'Tampa'];
+        
+        // Malware types for simulation
+        const malwareTypes = [
+            { name: 'Trojan.APT29', severity: 'CRITICAL', description: 'State-sponsored backdoor detected' },
+            { name: 'Ransomware.LockBit', severity: 'HIGH', description: 'Encryption malware attempting execution' },
+            { name: 'Spyware.Keylogger', severity: 'HIGH', description: 'Credential harvesting detected' },
+            { name: 'Rootkit.Stuxnet', severity: 'CRITICAL', description: 'Industrial control system threat' },
+            { name: 'Worm.Conficker', severity: 'MEDIUM', description: 'Network propagation attempt blocked' }
+        ];
+
+        // Network Health Monitoring
+        function updateNetworkHealth() {
+            // Simulate realistic network metrics
+            networkHealth.latency = Math.floor(Math.random() * 30) + 10; // 10-40ms
+            networkHealth.bandwidth = (Math.random() * 2 + 8).toFixed(1); // 8-10 Gbps
+            networkHealth.packetLoss = (Math.random() * 0.5).toFixed(2); // 0-0.5%
+            networkHealth.uptime = 99.9 + (Math.random() * 0.09).toFixed(2); // 99.9-99.99%
+            
+            // Calculate health score
+            let score = 100;
+            if (networkHealth.latency > 30) score -= 10;
+            if (parseFloat(networkHealth.bandwidth) < 9) score -= 10;
+            if (parseFloat(networkHealth.packetLoss) > 0.3) score -= 15;
+            if (parseFloat(networkHealth.uptime) < 99.95) score -= 10;
+            
+            // Random degradation
+            if (Math.random() > 0.85) {
+                score -= Math.random() * 20;
+                networkHealth.latency += Math.random() * 50;
+                networkHealth.packetLoss = (parseFloat(networkHealth.packetLoss) + Math.random() * 2).toFixed(2);
+            }
+            
+            networkHealth.score = Math.max(score, 30);
+            
+            // Update UI
+            document.getElementById('latency').textContent = Math.floor(networkHealth.latency) + 'ms';
+            document.getElementById('bandwidth').textContent = networkHealth.bandwidth + ' Gbps';
+            document.getElementById('packetLoss').textContent = networkHealth.packetLoss + '%';
+            document.getElementById('uptime').textContent = networkHealth.uptime + '%';
+            
+            // Update health status
+            const healthIndicator = document.getElementById('healthIndicator');
+            const healthStatus = document.getElementById('healthStatus');
+            const healthBar = document.getElementById('healthBarFill');
+            
+            if (networkHealth.score >= 85) {
+                healthIndicator.className = 'status-indicator status-optimal';
+                healthStatus.textContent = 'OPTIMAL';
+                healthBar.style.background = 'linear-gradient(90deg, #22c55e, #86efac)';
+            } else if (networkHealth.score >= 60) {
+                healthIndicator.className = 'status-indicator status-warning';
+                healthStatus.textContent = 'DEGRADED';
+                healthBar.style.background = 'linear-gradient(90deg, #eab308, #fde047)';
+            } else {
+                healthIndicator.className = 'status-indicator status-critical';
+                healthStatus.textContent = 'CRITICAL';
+                healthBar.style.background = 'linear-gradient(90deg, #ef4444, #fca5a5)';
+            }
+            
+            healthBar.style.width = networkHealth.score + '%';
+        }
+        
+        // IP Address Monitor with Foreign Detection
+        function generateIPAddress() {
+            const isForeign = Math.random() > 0.7; // 30% chance of foreign IP
+            const isSuspicious = Math.random() > 0.85; // 15% chance of suspicious
+            
+            let ip, location, status, country;
+            
+            if (isForeign) {
+                // Generate foreign IP
+                country = foreignCountries[Math.floor(Math.random() * foreignCountries.length)];
+                
+                // Common foreign IP ranges
+                const ranges = {
+                    'Russia': ['91.', '95.', '176.', '188.'],
+                    'China': ['202.', '211.', '218.', '222.'],
+                    'North Korea': ['175.45.', '210.52.'],
+                    'Iran': ['2.', '5.', '31.', '37.'],
+                    'Syria': ['82.', '94.']
+                };
+                
+                const prefix = ranges[country][Math.floor(Math.random() * ranges[country].length)];
+                ip = prefix + Math.floor(Math.random() * 256) + '.' + Math.floor(Math.random() * 256);
+                location = country;
+                status = isSuspicious ? 'SUSPICIOUS' : 'FOREIGN';
+            } else {
+                // Generate domestic IP (US military ranges)
+                const militaryRanges = ['26.', '28.', '29.', '30.', '214.'];
+                const prefix = militaryRanges[Math.floor(Math.random() * militaryRanges.length)];
+                ip = prefix + Math.floor(Math.random() * 256) + '.' + Math.floor(Math.random() * 256) + '.' + Math.floor(Math.random() * 256);
+                location = domesticCities[Math.floor(Math.random() * domesticCities.length)] + ', USA';
+                status = 'DOMESTIC';
+                country = 'USA';
+            }
+            
+            const newIP = {
+                id: `IP-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+                address: ip,
+                location: location,
+                country: country,
+                status: status,
+                timestamp: new Date().toISOString(),
+                requests: Math.floor(Math.random() * 50) + 1
+            };
+            
+            ipAddresses.unshift(newIP);
+            if (ipAddresses.length > 10) ipAddresses.pop();
+            
+            // Create threat alert for foreign/suspicious IPs
+            if (status !== 'DOMESTIC') {
+                const threat = {
+                    id: `THREAT-IP-${Date.now()}`,
+                    txId: newIP.id,
+                    type: status === 'SUSPICIOUS' ? 'Suspicious Foreign Access' : 'Foreign IP Detected',
+                    severity: status === 'SUSPICIOUS' ? 'HIGH' : 'MEDIUM',
+                    details: `${status} connection from ${location} (${ip})`,
+                    timestamp: new Date().toISOString()
+                };
+                threats.unshift(threat);
+                if (threats.length > 20) threats.pop();
+                updateThreats();
+            }
+            
+            updateIPList();
+        }
+        
+        function updateIPList() {
+            const ipList = document.getElementById('ipList');
+            const ipCount = document.getElementById('ipCount');
+            
+            ipCount.textContent = `${ipAddresses.length} Active`;
+            
+            if (ipAddresses.length === 0) {
+                ipList.innerHTML = '<p style="text-align: center; padding: 20px; color: #64748b;">No active connections</p>';
+                return;
+            }
+            
+            ipList.innerHTML = ipAddresses.map(ip => `
+                <div class="ip-item">
+                    <div class="ip-info">
+                        <div class="ip-address">${ip.address}</div>
+                        <div class="ip-location">${ip.location} • ${ip.requests} requests</div>
+                    </div>
+                    <div class="ip-status ip-${ip.status.toLowerCase()}">${ip.status}</div>
+                </div>
+            `).join('');
+        }
+        
+        // Malware Scanner
+        function runMalwareScan() {
+            if (malwareScan.scanning) return;
+            
+            malwareScan.scanning = true;
+            malwareScan.progress = 0;
+            
+            const scanInterval = setInterval(() => {
+                malwareScan.progress += Math.random() * 15;
+                
+                if (malwareScan.progress >= 100) {
+                    malwareScan.progress = 100;
+                    clearInterval(scanInterval);
+                    malwareScan.scanning = false;
+                    
+                    // Start new scan after completion
+                    setTimeout(() => {
+                        malwareScan.progress = 0;
+                        malwareScan.filesScanned = 0;
+                        updateMalwareScan();
+                        runMalwareScan();
+                    }, 3000);
+                }
+                
+                // Increment files scanned
+                malwareScan.filesScanned += Math.floor(Math.random() * 50) + 10;
+                
+                // Randomly detect malware
+                if (Math.random() > 0.92 && malwareScan.progress < 95) {
+                    detectMalware();
+                }
+                
+                updateMalwareScan();
+            }, 500);
+        }
+        
+        function detectMalware() {
+            const malware = malwareTypes[Math.floor(Math.random() * malwareTypes.length)];
+            
+            malwareScan.threatsFound++;
+            malwareScan.quarantined++;
+            
+            const alert = {
+                id: `MAL-${Date.now()}`,
+                name: malware.name,
+                severity: malware.severity,
+                description: malware.description,
+                timestamp: new Date().toISOString(),
+                action: 'QUARANTINED'
+            };
+            
+            malwareAlerts.unshift(alert);
+            if (malwareAlerts.length > 5) malwareAlerts.pop();
+            
+            // Add to threats
+            const threat = {
+                id: `THREAT-MAL-${Date.now()}`,
+                txId: alert.id,
+                type: 'Malware Detected',
+                severity: malware.severity === 'CRITICAL' ? 'HIGH' : malware.severity,
+                details: `${malware.name}: ${malware.description}`,
+                timestamp: new Date().toISOString()
+            };
+            threats.unshift(threat);
+            if (threats.length > 20) threats.pop();
+            updateThreats();
+            
+            updateMalwareAlerts();
+        }
+        
+        function updateMalwareScan() {
+            document.getElementById('scanProgress').style.width = malwareScan.progress + '%';
+            document.getElementById('scanPercent').textContent = Math.floor(malwareScan.progress) + '%';
+            document.getElementById('filesScanned').textContent = malwareScan.filesScanned;
+            document.getElementById('threatsFound').textContent = malwareScan.threatsFound;
+            document.getElementById('quarantined').textContent = malwareScan.quarantined;
+        }
+        
+        function updateMalwareAlerts() {
+            const alertsContainer = document.getElementById('malwareAlerts');
+            
+            if (malwareAlerts.length === 0) {
+                alertsContainer.innerHTML = '';
+                return;
+            }
+            
+            alertsContainer.innerHTML = malwareAlerts.map(alert => `
+                <div class="malware-alert">
+                    <div class="malware-alert-header">
+                        <span class="malware-name">${alert.name}</span>
+                        <span class="malware-severity">${alert.severity}</span>
+                    </div>
+                    <p class="malware-details">${alert.description}</p>
+                    <p style="font-size: 11px; color: #fca5a5; margin-top: 4px;">Status: ${alert.action} at ${new Date(alert.timestamp).toLocaleTimeString()}</p>
+                </div>
+            `).join('');
+        }
+
+        function toggleMonitoring() {
+            isMonitoring = !isMonitoring;
+            const btn = document.getElementById('monitorBtn');
+            
+            if (isMonitoring) {
+                btn.textContent = 'Stop Monitoring';
+                btn.className = 'monitor-btn active';
+                
+                // Start all monitoring features
+                monitorInterval = setInterval(generateTransaction, 3000);
+                networkInterval = setInterval(updateNetworkHealth, 2000);
+                ipMonitorInterval = setInterval(generateIPAddress, 4000);
+                
+                // Start malware scanner
+                runMalwareScan();
+                
+                // Initial updates
+                updateNetworkHealth();
+                generateIPAddress();
+            } else {
+                btn.textContent = 'Start Monitoring';
+                btn.className = 'monitor-btn inactive';
+                
+                // Stop all monitoring
+                clearInterval(monitorInterval);
+                clearInterval(networkInterval);
+                clearInterval(ipMonitorInterval);
+            }
+        }
+
+        function generateTransaction() {
+            const txId = `TX-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            const amount = Math.floor(Math.random() * 500000) + 5000;
+            const agency = agencies[Math.floor(Math.random() * agencies.length)];
+            const item = items[Math.floor(Math.random() * items.length)];
+            const vendor = vendors[Math.floor(Math.random() * vendors.length)];
+            
+            const anomalyScore = calculateAnomalyScore(amount, vendor);
+            const threatLevel = anomalyScore > 75 ? 'HIGH' : anomalyScore > 50 ? 'MEDIUM' : 'LOW';
+            const status = anomalyScore > 80 ? 'BLOCKED' : anomalyScore > 60 ? 'FLAGGED' : 'SECURE';
+
+            const newTx = {
+                id: txId,
+                timestamp: new Date().toISOString(),
+                agency,
+                item,
+                vendor,
+                amount,
+                anomalyScore,
+                threatLevel,
+                status,
+                sessionId: `SB-${Math.random().toString(36).substr(2, 6)}`,
+                classification: 'SECRET'
+            };
+
+            transactions.unshift(newTx);
+            if (transactions.length > 50) transactions.pop();
+
+            stats.total++;
+            if (status === 'SECURE') stats.secure++;
+            if (status === 'FLAGGED') stats.flagged++;
+            if (status === 'BLOCKED') stats.blocked++;
+
+            updateStats();
+            updateLedger();
+
+            if (anomalyScore > 60) {
+                const threat = {
+                    id: `THREAT-${Date.now()}`,
+                    txId,
+                    type: anomalyScore > 80 ? 'Potential Fraud' : 'Unusual Pattern',
+                    severity: threatLevel,
+                    details: `${agency} attempting $${amount.toLocaleString()} purchase from ${vendor}`,
+                    timestamp: new Date().toISOString()
+                };
+                threats.unshift(threat);
+                if (threats.length > 20) threats.pop();
+                updateThreats();
+            }
+
+            if (Math.random() > 0.7) {
+                showSessionAlert(newTx);
+            }
+        }
+
+        function calculateAnomalyScore(amount, vendor) {
+            let score = 0;
+            
+            if (amount > 400000) score += 30;
+            if (amount < 10000 && Math.random() > 0.8) score += 15;
+            
+            const recentFromVendor = transactions.filter(t => t.vendor === vendor).length;
+            if (recentFromVendor > 3) score += 25;
+            
+            const hour = new Date().getHours();
+            if (hour < 6 || hour > 22) score += 20;
+            
+            score += Math.random() * 30;
+            
+            return Math.min(Math.floor(score), 100);
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statSecure').textContent = stats.secure;
+            document.getElementById('statFlagged').textContent = stats.flagged;
+            document.getElementById('statBlocked').textContent = stats.blocked;
+        }
+
+        function updateLedger() {
+            const emptyState = document.getElementById('emptyState');
+            const ledgerList = document.getElementById('ledgerList');
+            
+            if (transactions.length === 0) {
+                emptyState.classList.remove('hidden');
+                ledgerList.classList.add('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            ledgerList.classList.remove('hidden');
+            
+            ledgerList.innerHTML = transactions.map(tx => `
+                <div class="tx-card">
+                    <div class="tx-main">
+                        <div class="tx-left">
+                            <div class="tx-id-row">
+                                <span class="tx-id">${tx.id}</span>
+                                <span class="status-badge status-${tx.status.toLowerCase()}">${tx.status}</span>
+                            </div>
+                            <p class="tx-name">${tx.agency} - ${tx.item}</p>
+                            <p class="tx-vendor">Vendor: ${tx.vendor}</p>
+                        </div>
+                        <div class="tx-right">
+                            <p class="tx-amount">$${(tx.amount / 1000).toFixed(0)}K</p>
+                            <p class="tx-risk threat-${tx.threatLevel.toLowerCase()}">Risk: ${tx.anomalyScore}%</p>
+                        </div>
+                    </div>
+                    <div class="tx-footer">
+                        <span>Session: ${tx.sessionId}</span>
+                        <span>${tx.classification}</span>
+                        <span>${new Date(tx.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateThreats() {
+            const threatsSection = document.getElementById('threatsSection');
+            const threatsList = document.getElementById('threatsList');
+            
+            if (threats.length === 0) {
+                threatsSection.classList.add('hidden');
+                return;
+            }
+            
+            threatsSection.classList.remove('hidden');
+            
+            threatsList.innerHTML = threats.slice(0, 5).map(threat => `
+                <div class="threat-item">
+                    <div class="threat-header">
+                        <span class="threat-type threat-${threat.severity.toLowerCase()}">${threat.type}</span>
+                        <span class="threat-time">${new Date(threat.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <p class="threat-details">${threat.details}</p>
+                    <p class="threat-tx">TX: ${threat.txId}</p>
+                </div>
+            `).join('');
+        }
+
+        function showSessionAlert(tx) {
+            const alert = document.getElementById('sessionAlert');
+            const details = document.getElementById('sessionDetails');
+            
+            details.textContent = `${tx.agency} - Session ${tx.sessionId} - Sandbox Active`;
+            alert.classList.remove('hidden');
+            
+            setTimeout(() => {
+                alert.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
